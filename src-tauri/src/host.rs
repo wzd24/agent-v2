@@ -1826,8 +1826,59 @@ async fn run_automation_inner(
     Ok(json!({ "threadId": thread_id }))
 }
 
+async fn process_automation_requests(app: &AppHandle, state: &State<'_, AppState>) {
+    for (path, request) in automations::pending_requests() {
+        let id = request
+            .get("id")
+            .and_then(Value::as_str)
+            .map(str::to_string)
+            .or_else(|| {
+                path.file_name()
+                    .and_then(|value| value.to_str())
+                    .and_then(|value| value.strip_suffix(".request.json"))
+                    .map(str::to_string)
+            })
+            .unwrap_or_default();
+        if id.is_empty() {
+            let _ = fs::remove_file(&path);
+            continue;
+        }
+        let created = request.get("createdAt").and_then(Value::as_u64).unwrap_or(0);
+        if created > 0 {
+            let now = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|value| value.as_millis() as u64)
+                .unwrap_or(0);
+            if now.saturating_sub(created) > 120_000 {
+                let _ = automations::write_response(&id, &Err("自动化请求已过期".into()));
+                let _ = fs::remove_file(&path);
+                continue;
+            }
+        }
+        let op = request.get("op").and_then(Value::as_str).unwrap_or("list");
+        let payload = request.get("payload").cloned().unwrap_or_else(|| json!({}));
+        let result = match op {
+            "list" => automations::list(),
+            "get" => automations::get(str_field(&payload, "id")),
+            "upsert" => automations::upsert(&payload),
+            "remove" => automations::remove(str_field(&payload, "id")),
+            "run" => run_automation(app, state, str_field(&payload, "id"), "mcp").await,
+            other => Err(format!("未知自动化队列操作：{other}")),
+        };
+        if let Err(err) = automations::write_response(&id, &result) {
+            config::log_event(&format!("automation queue response {id} failed: {err}"));
+        }
+        if matches!(op, "upsert" | "remove") {
+            let _ = app.emit("automations://changed", json!({ "op": op }));
+        }
+        let _ = fs::remove_file(&path);
+    }
+}
+
 pub async fn tick_automations(app: AppHandle) {
     let state = app.state::<AppState>();
+    process_automation_requests(&app, &state).await;
+    automations::cleanup_queue(5 * 60 * 1000);
     let status = state.engine.status().await;
     if status.state != "connected" {
         return;

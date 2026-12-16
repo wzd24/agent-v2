@@ -991,6 +991,14 @@ pub fn apply_local_setting(key: &str, value: &Value) -> Result<(), String> {
                 value.as_bool().unwrap_or(false),
             );
         }
+        "automation_enabled" => {
+            source = replace_table_bool(
+                &source,
+                "mcp_servers.automation",
+                "enabled",
+                value.as_bool().unwrap_or(false),
+            );
+        }
         key if key.starts_with("mcp_servers.") && key.ends_with(".enabled") => {
             let table = key.trim_end_matches(".enabled");
             source = replace_table_bool(&source, table, "enabled", value.as_bool().unwrap_or(false));

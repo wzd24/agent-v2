@@ -1,7 +1,7 @@
 {
   "name": "local-codex",
   "private": true,
-  "version": "0.1.40",
+  "version": "0.1.41",
   "description": "Scorpio Agent desktop shell (Tauri 2)",
   "bin": {
     "local-codex": "bin/local-codex.cjs"
@@ -26,7 +26,8 @@
     "test:conversation-find": "node scripts/conversation-find-smoke.mjs",
     "test:notify": "node scripts/notify-smoke.mjs",
     "test:updates": "node scripts/updates-smoke.mjs",
-    "test": "node scripts/smoke-parity.mjs && node scripts/help-smoke.mjs && node scripts/composer-slash-smoke.mjs && node scripts/composer-mention-smoke.mjs && node scripts/cli-smoke.mjs && node scripts/preview-smoke.mjs && node scripts/office-smoke.mjs && node scripts/conversation-find-smoke.mjs && node scripts/notify-smoke.mjs && node scripts/updates-smoke.mjs",
+    "test:automation": "node scripts/automation-smoke.mjs",
+    "test": "node scripts/smoke-parity.mjs && node scripts/help-smoke.mjs && node scripts/composer-slash-smoke.mjs && node scripts/composer-mention-smoke.mjs && node scripts/cli-smoke.mjs && node scripts/preview-smoke.mjs && node scripts/office-smoke.mjs && node scripts/conversation-find-smoke.mjs && node scripts/notify-smoke.mjs && node scripts/updates-smoke.mjs && node scripts/automation-smoke.mjs",
     "start:mock": "src-tauri/target/debug/local-codex.exe --mock"
   },
   "dependencies": {

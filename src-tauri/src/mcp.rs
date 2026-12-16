@@ -188,6 +188,10 @@ pub fn image_gen_context_file() -> PathBuf {
     config::app_root().join("image-gen-mcp.json")
 }
 
+pub fn automation_context_file() -> PathBuf {
+    config::app_root().join("automation-mcp.json")
+}
+
 pub fn browser_profile_dir() -> PathBuf {
     config::app_root().join("browser-profile")
 }
@@ -219,6 +223,14 @@ pub fn write_contexts() {
         "codexHome": config::resolve_codex_home().display().to_string(),
     });
     let _ = fs::write(office_context_file(), format!("{office}\n"));
+    let automation = json!({
+        "appRoot": config::app_root().display().to_string(),
+        "automationsFile": config::app_root().join("automations.json").display().to_string(),
+        "queueDir": crate::automations::queue_dir().display().to_string(),
+        "uiStateFile": config::app_root().join("ui-state.json").display().to_string(),
+        "workspaceRoot": config::workspace_root().display().to_string(),
+    });
+    let _ = fs::write(automation_context_file(), format!("{automation}\n"));
     write_image_gen_context();
 }
 
@@ -576,6 +588,20 @@ pub async fn ensure_defaults(engine: &Engine) {
             &node,
         );
     }
+    if managed_server(servers.get("automation"), "automation-mcp.cjs") {
+        push_script_server(
+            &mut edits,
+            "automation",
+            "automation-mcp.cjs",
+            managed_enabled(&prefs, "automation_enabled", servers.get("automation")),
+            &[(
+                "LOCAL_CODEX_AUTOMATION_CONTEXT",
+                automation_context_file().display().to_string(),
+            )],
+            30,
+            &node,
+        );
+    }
     if managed_server(servers.get("image-gen"), "image-gen-mcp.cjs") {
         let image_enabled = prefs
             .get("image_gen")
@@ -703,7 +729,7 @@ pub async fn ensure_defaults(engine: &Engine) {
         config::log_event(&format!("mcpServer reload failed: {}", err.message));
         return;
     }
-    config::log_event("local computer/git-host/office/notebook/web-search/image-gen MCP defaults ensured");
+    config::log_event("local computer/git-host/office/notebook/web-search/image-gen/automation MCP defaults ensured");
 }
 
 fn playwright_launch(node: &Path, prefs: &Value) -> Option<(String, Vec<String>)> {

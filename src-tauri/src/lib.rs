@@ -89,7 +89,7 @@ pub fn run() {
             tauri::async_runtime::spawn(async move {
                 crate::host::tick_automations(handle.clone()).await;
                 loop {
-                    tokio::time::sleep(std::time::Duration::from_secs(20)).await;
+                    tokio::time::sleep(std::time::Duration::from_secs(1)).await;
                     crate::host::tick_automations(handle.clone()).await;
                 }
             });

@@ -1,6 +1,6 @@
 [package]
 name = "local-codex"
-version = "0.1.40"
+version = "0.1.41"
 description = "Local Codex desktop shell"
 authors = ["wzd24"]
 edition = "2021"
@@ -14,6 +14,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+chrono = { version = "0.4", features = ["clock"] }
 dirs = "6"
 keyring = "3"
 serde = { version = "1", features = ["derive"] }

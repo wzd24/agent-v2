@@ -542,17 +542,22 @@ export type LocalCodexApi = {
   automations: {
     list: () => Promise<{
       file: string;
+      queue?: string;
       automations: Array<{
         id: string;
         name: string;
         prompt: string;
         cwd: string;
         enabled: boolean;
-        schedule: { kind: string; minutes?: number; hour?: number; minute?: number; at?: string };
+        schedule: { kind: string; minutes?: number; hour?: number; minute?: number; at?: string; intervalHours?: number; days?: string[] };
+        catchUp?: boolean;
+        createdAt?: string;
         lastRunAt?: string | null;
         lastThreadId?: string | null;
         lastError?: string;
         nextRunAt?: number | null;
+        nextRunAtIso?: string | null;
+        due?: boolean;
         scheduleLabel?: string;
       }>;
     }>;
@@ -560,6 +565,7 @@ export type LocalCodexApi = {
     remove: (id: string) => Promise<{ file: string; automations: Array<any> }>;
     run: (id: string) => Promise<{ threadId?: string; skipped?: boolean; reason?: string }>;
     onRan: (callback: (message: { id: string; threadId: string; name: string; reason: string }) => void) => () => void;
+    onChanged: (callback: (message: { op: string }) => void) => () => void;
   };
   hooks: {
     list: () => Promise<Array<{

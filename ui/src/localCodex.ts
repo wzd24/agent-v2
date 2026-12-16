@@ -256,6 +256,7 @@ export const localCodex: LocalCodexApi = {
     remove: (id) => host("automations.remove", { id }),
     run: (id) => host("automations.run", { id }),
     onRan: (callback) => listenEvent("automations://ran", callback),
+    onChanged: (callback) => listenEvent("automations://changed", callback),
   },
   hooks: {
     list: () => host("hooks.list"),
